@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тест: Какой вы тип манипулятора?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифта Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Предотвращение эластичной прокрутки на iOS */
+            overscroll-behavior-y: none;
+        }
+        /* Убираем подсветку при нажатии на мобильных */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        .fade-in-up {
+            animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        #progress-bar {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="min-h-[100dvh] flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-indigo-50 via-slate-50 to-violet-100">
+
+    <div class="bg-white/90 backdrop-blur-xl p-6 sm:p-8 md:p-12 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] max-w-2xl w-full border border-white/50 fade-in-up mx-auto" id="app-container">
+        
+        <!-- Стартовый экран -->
+        <div id="start-screen" class="text-center py-4 sm:py-8">
+            <div class="mb-6 sm:mb-8 inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-violet-500 to-indigo-500 text-white shadow-lg shadow-indigo-500/30">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 sm:w-10 sm:h-10">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 sm:mb-6 tracking-tight leading-tight">Какой вы тип манипулятора?</h1>
+            <p class="text-base sm:text-lg text-gray-600 mb-4 sm:mb-6 leading-relaxed">
+                Манипуляция — это скрытое психологическое воздействие. Мы все иногда прибегаем к нему, осознанно или нет.
+            </p>
+            <p class="text-gray-600 mb-8 sm:mb-10 leading-relaxed text-sm sm:text-base">
+                Пройдите этот психологический тест, чтобы узнать свою скрытую стратегию влияния на людей.
+            </p>
+            <button id="start-btn" class="w-full sm:w-auto group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white transition-all duration-200 bg-gray-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 active:scale-95 sm:hover:bg-gray-800 sm:hover:-translate-y-0.5 shadow-lg shadow-gray-900/20">
+                Начать тест
+            </button>
+        </div>
+
+        <!-- Экран викторины -->
+        <div id="quiz-screen" class="hidden fade-in-up">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 sm:mb-8">
+                <span class="text-sm font-semibold text-indigo-600 bg-indigo-50 px-4 py-2 rounded-full self-start sm:self-auto">
+                    Вопрос <span id="current-question-num">1</span> из <span id="total-questions-num"></span>
+                </span>
+                <div class="w-full sm:w-1/2 md:w-1/3 bg-gray-100 rounded-full h-3 sm:h-2">
+                    <div id="progress-bar" class="bg-gradient-to-r from-violet-500 to-indigo-600 h-3 sm:h-2 rounded-full shadow-sm" style="width: 0%"></div>
+                </div>
+            </div>
+            <h2 id="question-text" class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-6 sm:mb-8 min-h-[60px] sm:min-h-[80px] leading-snug"></h2>
+            <div id="answers-container" class="space-y-3 sm:space-y-4">
+                <!-- Кнопки ответов будут сгенерированы здесь -->
+            </div>
+        </div>
+
+        <!-- Экран результатов -->
+        <div id="result-screen" class="hidden text-center fade-in-up py-4 sm:py-6">
+            <div class="mb-3 text-sm font-bold uppercase tracking-wider text-indigo-500">Ваш результат</div>
+            <h3 id="result-type-title" class="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-600 to-indigo-600 mb-6 sm:mb-8 leading-tight pb-1"></h3>
+            
+            <div class="bg-gradient-to-br from-indigo-50/50 to-slate-50 p-6 sm:p-8 rounded-2xl text-left mb-8 border border-indigo-100/50 shadow-sm">
+                <p id="result-description" class="text-gray-700 text-base sm:text-lg leading-relaxed"></p>
+            </div>
+
+            <p class="text-gray-500 text-sm sm:text-base mb-8 leading-relaxed max-w-md mx-auto px-4">
+                Осознание своей стратегии — первый шаг к открытому и честному общению без манипуляций.
+            </p>
+
+            <button id="restart-btn" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-4 sm:py-3 text-base sm:text-lg font-semibold text-gray-700 transition-all duration-200 bg-white border-2 border-gray-200 rounded-xl hover:bg-gray-50 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-200 active:bg-gray-100">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 mr-2 text-gray-500">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                  </svg>
+                Пройти заново
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "Когда вам нужно добиться своего от другого человека, вы чаще всего:",
+                answers: [
+                    { text: "Прямо требуете, используете свой авторитет или намекаете на проблемы в случае отказа.", type: "active" },
+                    { text: "Демонстрируете свою беспомощность или непонимание, чтобы он сделал всё сам.", type: "passive" },
+                    { text: "Превращаете ситуацию в спор или соревнование, которое вы обязаны выиграть.", type: "competitive" },
+                    { text: "Делаете вид, что вам всё равно, вынуждая его нервничать и действовать.", type: "indifferent" },
+                    { text: "Осыпаете его комплиментами и напоминаете о заботе, чтобы ему было неудобно отказать.", type: "flattering" }
+                ]
+            },
+            {
+                text: "Какое чувство вы чаще всего пытаетесь вызвать у оппонента?",
+                answers: [
+                    { text: "Страх, вину или уважение к силе.", type: "active" },
+                    { text: "Жалость и желание помочь.", type: "passive" },
+                    { text: "Азарт, желание доказать свою правоту (но проиграть вам).", type: "competitive" },
+                    { text: "Тревогу из-за вашей холодности и отстраненности.", type: "indifferent" },
+                    { text: "Чувство долга и признательности.", type: "flattering" }
+                ]
+            },
+            {
+                text: "Как вы воспринимаете окружающих в конфликтной ситуации?",
+                answers: [
+                    { text: "Как подчиненных или врагов, которых нужно контролировать.", type: "active" },
+                    { text: "Как более сильных людей, которые должны взять ответственность на себя.", type: "passive" },
+                    { text: "Как соперников в битве, где есть только победитель и проигравший.", type: "competitive" },
+                    { text: "Как объекты, которые можно игнорировать, чтобы добиться своего.", type: "indifferent" },
+                    { text: "Как людей, которые нуждаются во мне и моей оценке.", type: "flattering" }
+                ]
+            },
+            {
+                text: "Ваша главная подсознательная цель в общении:",
+                answers: [
+                    { text: "Обрести полный контроль над ситуацией и людьми.", type: "active" },
+                    { text: "Избежать ответственности и усилий.", type: "passive" },
+                    { text: "Остаться «на коне» и доказать свое превосходство.", type: "competitive" },
+                    { text: "Скрыть, что мне не всё равно, и защитить себя маской безразличия.", type: "indifferent" },
+                    { text: "Поднять свою самооценку за счет того, что другие от меня зависят.", type: "flattering" }
+                ]
+            },
+            {
+                text: "Если кто-то не поддается вашему влиянию, вы:",
+                answers: [
+                    { text: "Усиливаете давление, повышаете голос или угрожаете.", type: "active" },
+                    { text: "Обижаетесь, замыкаетесь в себе, жалуетесь на самочувствие.", type: "passive" },
+                    { text: "Начинаете спорить еще яростнее, используя любые аргументы.", type: "competitive" },
+                    { text: "Полностью разрываете контакт, демонстрируя ледяное игнорирование.", type: "indifferent" },
+                    { text: "Упрекаете его в неблагодарности после всего, что вы для него сделали.", type: "flattering" }
+                ]
+            },
+            // Новые вопросы
+            {
+                text: "Что вы делаете, если чувствуете, что теряете контроль над разговором?",
+                answers: [
+                    { text: "Резко перебиваю и возвращаю разговор в нужное мне русло.", type: "active" },
+                    { text: "Замолкаю, показывая всем видом, что меня обидели.", type: "passive" },
+                    { text: "Начинаю сыпать фактами, пытаясь интеллектуально задавить собеседника.", type: "competitive" },
+                    { text: "Показываю скуку, смотрю в телефон, всем видом демонстрируя незаинтересованность.", type: "indifferent" },
+                    { text: "Начинаю соглашаться и льстить, чтобы усыпить бдительность и вернуть расположение.", type: "flattering" }
+                ]
+            },
+            {
+                text: "Как вы обычно просите об одолжении?",
+                answers: [
+                    { text: "«Мне нужно, чтобы ты сделал это сейчас же».", type: "active" },
+                    { text: "«Ох, я совсем не справляюсь, у меня всё валится из рук...»", type: "passive" },
+                    { text: "«Спорим, ты не сможешь сделать это лучше меня?»", type: "competitive" },
+                    { text: "«Может, сделаешь, если тебе не сложно? Хотя мне всё равно...»", type: "indifferent" },
+                    { text: "«Ты такой талантливый, только ты сможешь мне помочь с этим!»", type: "flattering" }
+                ]
+            }
+        ];
+
+        const results = {
+            active: {
+                title: "Активный манипулятор (Агрессор)",
+                description: "Вы управляете через демонстрацию силы и авторитета. Вы активно играете на чувстве вины и страхе других людей. Вы зависимы от бессилия окружающих, так как получаете удовлетворение, только обретая тотальный контроль над ними."
+            },
+            passive: {
+                title: "Пассивный манипулятор (Жертва)",
+                description: "Ваша стратегия противоположна агрессии. Вы прикидываетесь беспомощным, непонимающим или слабым, заставляя других работать на себя. Ваши главные инструменты — вялость и пассивность, которые позволяют вам избегать ответственности."
+            },
+            competitive: {
+                title: "Соревнующийся манипулятор",
+                description: "Вы видите жизнь как постоянную битву, где есть только два исхода: выиграть или проиграть. Вы используете разнообразные методы (от нытья до угроз), чтобы всегда оставаться «на коне» и чувствовать превосходство над партнером."
+            },
+            indifferent: {
+                title: "Безразличный манипулятор",
+                description: "Вы пытаетесь устраниться от контакта, всем видом демонстрируя: «Мне наплевать». Вы относитесь к партнеру холодно, как к кукле. Секрет в том, что на самом деле вам не всё равно, но вы используете маску безразличия для подчинения."
+            },
+            flattering: {
+                title: "Льстивый манипулятор (Спасатель)",
+                description: "Вы обильно используете лесть, комплименты и показную заботу. Ваша цель — создать у жертвы чувство неоплатного долга и зависимости от вас. Вы оказываете услуги, чтобы потом намекнуть на «долг» и поднять за счет этого собственную самооценку."
+            }
+        };
+
+        let currentQuestionIndex = 0;
+        let scores = { active: 0, passive: 0, competitive: 0, indifferent: 0, flattering: 0 };
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionText = document.getElementById('question-text');
+        const answersContainer = document.getElementById('answers-container');
+        const currentQuestionNum = document.getElementById('current-question-num');
+        const totalQuestionsNum = document.getElementById('total-questions-num');
+        const progressBar = document.getElementById('progress-bar');
+
+        totalQuestionsNum.textContent = questions.length;
+
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('fade-in-up');
+            window.scrollTo(0, 0);
+            showQuestion(currentQuestionIndex);
+        }
+
+        function showQuestion(index) {
+            const question = questions[index];
+            currentQuestionNum.textContent = index + 1;
+            const progressPercent = ((index + 1) / questions.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            questionText.style.opacity = 0;
+            setTimeout(() => {
+                 questionText.textContent = question.text;
+                 questionText.style.opacity = 1;
+                 questionText.style.transition = 'opacity 0.3s ease-in';
+            }, 200);
+           
+            answersContainer.innerHTML = '';
+            const shuffledAnswers = [...question.answers].sort(() => Math.random() - 0.5);
+
+            shuffledAnswers.forEach((answer, idx) => {
+                const button = document.createElement('button');
+                // Оптимизированные стили для мобильных устройств: увеличенные отступы и текст
+                button.className = 'w-full text-left p-4 sm:p-5 bg-white border border-gray-200 rounded-xl sm:hover:border-violet-500 sm:hover:bg-violet-50/50 active:bg-violet-50 transition-all duration-200 text-gray-800 font-medium text-base sm:text-lg focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-opacity-50 flex items-start animate-fadeIn touch-manipulation';
+                button.style.animationDelay = `${idx * 70}ms`;
+                
+                // Маркер теперь не скрывается и меняет цвет при активном состоянии
+                button.innerHTML = `
+                    <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 border-gray-300 mr-3 sm:mr-4 flex-shrink-0 mt-0.5 sm:mt-1 transition-colors duration-200 group-hover:border-violet-500 group-active:border-violet-500 group-active:bg-violet-500"></span>
+                    <span class="leading-snug">${answer.text}</span>
+                `;
+                // Добавляем класс group для работы ховеров/активных состояний на вложенных элементах
+                button.classList.add('group');
+
+                button.onclick = () => handleAnswer(answer.type);
+                answersContainer.appendChild(button);
+            });
+        }
+
+        function handleAnswer(type) {
+            scores[type]++;
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                showQuestion(currentQuestionIndex);
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('fade-in-up');
+            window.scrollTo(0, 0);
+
+            let maxScore = 0;
+            let winnerType = 'active';
+
+            for (const [type, score] of Object.entries(scores)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    winnerType = type;
+                }
+            }
+
+            const resultData = results[winnerType];
+            document.getElementById('result-type-title').textContent = resultData.title;
+            document.getElementById('result-description').textContent = resultData.description;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            scores = { active: 0, passive: 0, competitive: 0, indifferent: 0, flattering: 0 };
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            startScreen.classList.add('fade-in-up');
+            progressBar.style.width = '0%';
+        }
+    </script>
+</body>
+</html>
